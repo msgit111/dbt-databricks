@@ -1,0 +1,18 @@
+[project]
+name = "DBT-PIPELINES"
+version = "0.1.0"
+description = ""
+authors = [{ name = "DBT Team" }]
+requires-python = "<3.13,>=3.12"
+dependencies = [
+    "dbt-core==1.11.6",
+    "dbt-databricks==1.11.6",
+    "elementary-data[databricks]==0.23.1",
+]
+
+[tool.uv]
+package = false
+
+[build-system]
+requires = ["uv_build >= 0.7.19, <0.10.0"]
+build-backend = "uv_build"

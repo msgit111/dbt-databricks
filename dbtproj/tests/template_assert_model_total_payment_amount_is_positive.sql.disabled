@@ -1,0 +1,5 @@
+select company,
+    sum(used_exchange_rate) as total_amount
+from {{ ref('tablebronze') }}
+group by 1
+having total_amount > 5

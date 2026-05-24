@@ -1,0 +1,57 @@
+dbt_corp_dp:
+  outputs:
+    dev_scheduled:
+      catalog: dbtproj_dev
+      host: "https://adb-123.azuredatabricks.net"
+      http_path: "/sql/1.0/warehouses/5ac2bc"
+      schema: ""
+      threads: 8
+      type: databricks
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"      
+    dev:
+      catalog: dbtproj_dev
+      host: "https://adb-123.azuredatabricks.net"
+      http_path: "/sql/1.0/warehouses/5ac2bc"
+      schema: ""
+      threads: 8
+      type: databricks
+      auth_type: oauth
+      azure_client_id: "{{ env_var('dbtproj_deployment_client_id') }}"
+      azure_client_secret: "{{ env_var('dbtproj_deployment_client_secret') }}"        
+    test_scheduled:
+      catalog: dbtproj_test
+      host: "https://adb-123.azuredatabricks.net"
+      http_path: "/sql/1.0/warehouses/5ac2bc"
+      schema: ""
+      threads: 8
+      type: databricks
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"   
+    test:
+      catalog: dbtproj_test
+      host: "https://adb-123.azuredatabricks.net"
+      http_path: "/sql/1.0/warehouses/5ac2bc"
+      schema: ""
+      threads: 8
+      type: databricks
+      auth_type: oauth
+      azure_client_id: "{{ env_var('dbtproj_deployment_client_id') }}"
+      azure_client_secret: "{{ env_var('dbtproj_deployment_client_secret') }}"    
+    prod_scheduled:
+      catalog: dbtproj
+      host: "https://adb-123.azuredatabricks.net"
+      http_path: "/sql/1.0/warehouses/5ac2bc"
+      schema: ""
+      threads: 8
+      type: databricks
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"                 
+    prod:
+      catalog: dbtproj
+      host: "https://adb-123.azuredatabricks.net"
+      http_path: "/sql/1.0/warehouses/5ac2bc"
+      schema: ""
+      threads: 8
+      type: databricks
+      auth_type: oauth
+      azure_client_id: "{{ env_var('dbtproj_deployment_client_id') }}"  
+      azure_client_secret: "{{ env_var('corp_dp_deployment_client_secret') }}"    
+  target: test_scheduled

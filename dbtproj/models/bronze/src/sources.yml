@@ -1,0 +1,52 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw tables from source"
+    schema: raw  
+    tables:
+      - name: source__view_dummy
+        description: "dummy from source"
+        config:
+          tags: ['raw', 'daily']
+        columns:
+          - name: _data_source
+            data_type: STRING
+            description: ""        
+          - name: _execution_id
+            data_type: STRING
+            description: ""
+          - name: _source_row_hash
+            data_type: STRING
+            description: ""        
+          - name: _raw_inserted_utc
+            data_type: TIMESTAMP
+            description: ""
+            config:
+              meta:
+                format: "yyyy-MM-dd HH:mm:ss.SSS"  
+                timezone: "UTC"  
+                is_changelog_timestamp_column: true
+          - name: Account
+            data_type: STRING
+            description: ""
+            config:
+              meta:
+                is_primary_key: true
+          - name: SubAccount
+            data_type: STRING
+            description: ""
+            config:
+              meta:
+                is_primary_key: true
+          - name: AccountName
+            data_type: STRING
+            description: ""
+          - name: DateUpdated
+            data_type: TIMESTAMP
+            description: ""
+            config:
+              meta:
+                format: "yyyy-MM-dd HH:mm:ss.SSS"
+                timezone: "Europe/Stockholm"
+ 

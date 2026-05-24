@@ -1,0 +1,73 @@
+﻿version: 2
+
+models:
+
+  - name: src__e1__accountmaster
+    description: ""
+    config:
+      meta:
+        elementary:
+          timestamp_column: "_raw_inserted_utc"
+    tests:
+      - elementary.volume_anomalies:
+          arguments:
+            time_bucket: { period: day, count: 31 }
+            anomaly_sensitivity: 3
+          config:
+            severity: warn
+            tags: ["elementary"]
+
+      - elementary.freshness_anomalies:
+          # add arguments here if you need to override defaults
+          config:
+            severity: warn
+            tags: ["elementary"]
+
+      - elementary.schema_changes:
+          config:
+            severity: warn
+            tags: ["elementary"]
+
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - _versioning_key
+              - _change_timestamp_utc
+
+    columns:
+      - name: _versioning_hash
+        description: ""
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: _versioning_key
+        description: ""
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: account
+        description: ""
+      - name: sub_account
+        description: ""
+      - name: account_name
+        description: ""
+      - name: date_updated_utc
+        description: ""
+      - name: _bronze_is_current
+        description: ""
+      - name: _bronze_version_number
+        description: ""
+      - name: _change_timestamp_utc
+        description: ""
+        tests:
+          - not_null:
+              config:
+                severity: error        
+      - name: _source_row_hash
+        description: ""
+      - name: _raw_inserted_utc
+        description: ""
+      - name: _execution_id
+        description: ""

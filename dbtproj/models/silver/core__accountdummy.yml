@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: core__accountdummy
+    description: "Silver layer account table with data quality controls, row versioning, and hash"
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+            max_value: null
+          config:
+            severity: warn
+
+    columns:
+      # Primary Keys and Business Keys
+      - name: _account_skey
+        description: "Surrogate key for account"
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - unique:
+              config:
+                severity: error
+      - name: _account_bkey
+        description: "Business key for account"
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: _change_timestamp_utc
+        description: "Change timestamp in UTC"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              arguments:
+                column_type: timestamp
+              config:
+                severity: warn
+
+      # Core Account Data
+      - name: account
+        description: "Account identifier"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: sub_account
+        description: "Sub account identifier"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: account_name
+        description: "Account name"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      # Metadata
+      - name: date_updated_utc
+        description: "Date updated UTC"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              arguments:
+                column_type: timestamp
+              config:
+                severity: warn
+      - name: _execution_id
+        description: "Execution ID"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      # Versioning and Metadata
+      - name: _silver_is_current
+        description: "Silver layer current flag"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - dbt_expectations.expect_column_values_to_be_in_set:
+              arguments:
+                value_set: [true, false]
+              config:
+                severity: warn

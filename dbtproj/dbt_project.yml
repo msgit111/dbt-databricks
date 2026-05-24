@@ -1,0 +1,105 @@
+# Name your project! Project names should contain only lowercase characters
+# and underscores. A good package name should reflect your organization's
+# name or the intended use of these models
+name: 'dbtproj'
+version: '1.0.0'
+
+flags:
+  require_generic_test_arguments_property: true
+  use_materialization_v2: true
+  use_managed_iceberg: true
+  # Starting from dbt 1.8, users must explicitly allow packages to override materializations. 
+  # Elementary requires this ability to support collection of samples and failed row count for dbt tests.
+  # This is a temporary measure that will result in a deprecation warning, please ignore it for now. Elementary is working with the dbt-core team on a more permanent solution.
+  # This message can be muted by setting the 'mute_ensure_materialization_override' var to true.
+  require_explicit_package_overrides_for_builtin_materializations: false  
+  mute_ensure_materialization_override: true
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'dbtproj'
+
+# These configurations specify where dbt should look for different types of files.
+# The `model-paths` config, for example, states that models in this project can be
+# found in the "models/" directory. You probably won't need to change these!
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+vars:
+  dev_sample_limit: 10 # Limit the number of rows returned in dev mode
+
+# Ensure the log table exists before running any models
+on-run-start:
+  - "{{ ensure_transform_log_table() }}"
+
+on-run-end:
+  - "{{ log_model_run_failure(results) }}"  
+
+# Configuring models
+# Full documentation: https://docs.getdbt.com/docs/configuring-models
+
+# In this example config, we tell dbt to build all models in the example/
+# directory as views. These settings can be overridden in the individual model
+# files using the `{{ config(...) }}` macro.
+models:
+  dbtproj:
+    +pre-hook:
+      - "{{ log_model_run_start() }}"
+    +post-hook:
+      - "{{ log_model_run_end() }}"
+      - "{{ uc_apply_dbt_tags(target_tag_key='dbt_tags') }}"
+    # Config indicated by + and applies to all files under models/example/
+    bronze:
+      +materialized: table
+      +schema: bronze
+      +tags: bronze
+      +persist_docs:
+        relation: true
+        columns: true
+      pre_src:
+        +materialized: view
+        +schema: bronze
+        +tags: bronze
+    silver:
+      +materialized: table
+      +schema: silver
+      +tags: silver
+      +persist_docs:
+        relation: true
+        columns: true
+    gold:
+      +materialized: table
+      +schema: gold
+      +tags: gold
+      +persist_docs:
+        relation: true
+        columns: true
+    
+
+  ## see docs: https://docs.elementary-data.com/
+  elementary:
+    ## elementary models will be created in the schema '<your_schema>_elementary'
+    +schema: elementary
+    ## To disable elementary for dev, uncomment this:
+    # enabled: "{{ target.name in ['prod','analytics'] }}"   
+
+tests:
+  +store_failures: true   # This stores the test results containing failure rows in respective environment schema suffixed with audit keyword
+  +severity: warn         # default for all tests
+
+  # This parameter is used to assign severity levels over different layers
+  dbtproj:
+    +severity: warn
+    bronze:
+      +severity: error
+    silver:
+      +severity: warn
+    gold:
+      +severity: error

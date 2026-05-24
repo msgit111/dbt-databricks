@@ -1,0 +1,2 @@
+# version: 2
+# Schema tests(column tests, relationship tests, uniqueness tests, etc.) should be defined in the model. Not here

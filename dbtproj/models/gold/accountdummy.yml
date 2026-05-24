@@ -1,0 +1,56 @@
+
+version: 2
+
+models:
+
+  - name: saft__account
+    config:
+      persist_docs:
+        relation: true
+        columns: true
+      meta:
+        data_product: corp_dp_dpr_saft
+        data_product_output: corp_dp_dpr_saft
+    description: |
+      This table contains all general ledger accounts, sub-accounts, and their names for financial reporting and reference.
+
+      **Purpose:** Provides the authoritative list of account structures used in the corp_dp_dpr_saft data product for SAF-T reporting.
+
+      **Contents:** General ledger account identifiers, sub-accounts, and descriptive names sourced from the silver layer.
+
+      **Delivery Frequency:** In line with SAF-T refreshes for the data product.
+
+      **Data Origin:** Source: core__account (derived from E1 account master data).
+    columns:
+      - name: _account_skey
+        data_type: STRING
+        description: ""
+        tests:
+        - unique:
+            config:
+              severity: error
+        - not_null:
+            config:
+              severity: warn  
+      - name: _account_bkey
+        data_type: STRING
+        description: ""
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: _change_timestamp_utc
+        data_type: TIMESTAMP
+        description: ""
+      - name: account
+        data_type: BIGINT
+        description: ""
+      - name: sub_account
+        data_type: STRING
+        description: ""
+      - name: account_name
+        data_type: STRING
+        description: ""
+      - name: _gold_inserted_timestamp_utc
+        data_type: TIMESTAMP
+        description: ""
